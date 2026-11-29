@@ -79,3 +79,16 @@ and `GET http://localhost:8080/ingest-static/ping` works.
 Every chunk carries this metadata: `doc_id, version, source, page, chunk_index, checksum`.
 - `doc_id` comes from the file's path inside `resources`, so it stays the same when the file changes.
 - `checksum` is the SHA-256 of the file, so a changed file is easy to detect.
+
+
+### Commit 4
+## Ingesting PDFs (Story 1, Task 1)
+
+1. Put the PDFs in `./resources` (sample set: one simple, one with tables, one with two columns).
+2. `docker compose up --build -d`
+3. `POST http://localhost:8090/ingest-static/ingest`
+
+- Text is cleaned (ligatures, hyphenated line breaks, page numbers), then split by paragraph, then sentence, with overlap. Chunk size and overlap are in characters.
+- Running it again on an unchanged file is skipped (same checksum), so there are no duplicates. Chunk ids are also fixed (doc_id + version + chunk_index).
+- A broken PDF is logged as FAILED and does not stop the other files.
+- Manual check: run `docs/chunk-check.sql` in Postgres (20 random chunks, chunk count per file, duplicates = 0 rows).
