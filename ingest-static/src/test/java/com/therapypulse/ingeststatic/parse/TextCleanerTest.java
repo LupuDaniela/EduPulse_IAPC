@@ -49,4 +49,10 @@ class TextCleanerTest {
     void nullGivesEmptyText() {
         assertThat(TextCleaner.clean(null)).isEmpty();
     }
+
+    @Test
+    void linesSplitByBlankLineInsideSentenceAreJoined() {
+        assertThat(TextCleaner.clean("to inform the\n\nplanning process. In creat-\n\ning records."))
+                .isEqualTo("to inform the planning process. In creating records.");
+    }
 }

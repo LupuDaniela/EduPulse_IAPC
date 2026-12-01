@@ -9,8 +9,8 @@ public final class TextCleaner {
     private static final Pattern SPACES = Pattern.compile("[ \\t]+");
     private static final Pattern EDGE_SPACES = Pattern.compile("(?m)^ +| +$");
     private static final Pattern PAGE_NUMBER_LINE = Pattern.compile("(?mi)^(page )?\\d{1,4}( of \\d{1,4})?$");
-    private static final Pattern HYPHEN_BREAK = Pattern.compile("(\\p{L})-\\n(\\p{Ll})");
-    private static final Pattern WRAPPED_LINE = Pattern.compile("([^\\n.!?:;])\\n(?=\\p{Ll})");
+    private static final Pattern HYPHEN_BREAK = Pattern.compile("(\\p{L})-\\n{1,2}(\\p{Ll})");
+    private static final Pattern WRAPPED_LINE = Pattern.compile("([^\\n.!?:;])\\n{1,2}(?=\\p{Ll})");
     private static final Pattern MANY_BLANK_LINES = Pattern.compile("\\n{3,}");
 
     private TextCleaner() {

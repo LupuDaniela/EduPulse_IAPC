@@ -20,3 +20,5 @@ SELECT metadata->>'doc_id' AS doc_id,
 FROM vector_store
 GROUP BY 1, 2
 HAVING count(*) > 1;
+
+TRUNCATE vector_store;
