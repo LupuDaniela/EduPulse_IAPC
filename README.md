@@ -92,3 +92,22 @@ Every chunk carries this metadata: `doc_id, version, source, page, chunk_index, 
 - Running it again on an unchanged file is skipped (same checksum), so there are no duplicates. Chunk ids are also fixed (doc_id + version + chunk_index).
 - A broken PDF is logged as FAILED and does not stop the other files.
 - Manual check: run `docs/chunk-check.sql` in Postgres (20 random chunks, chunk count per file, duplicates = 0 rows).
+
+
+### Commit 5
+## Internet ingestion (Story 2, Task 1)
+
+`POST http://localhost:8090/ingest-dynamic/ingest` with a JSON body `{"urls": ["https://..."]}` (example: `docs/s2-sample-urls.json`).
+
+- Supported sources: web pages (HTML), remote PDFs and repository docs (Markdown, e.g. a GitHub README on raw.githubusercontent.com).
+- Boilerplate is removed from HTML pages: navigation, header, footer, sidebars, cookie banners, share buttons, scripts and styles.
+- Every chunk stores the S1 metadata plus `source_url`, `fetched_at` (UTC timestamp) and `source_type` (html/pdf/markdown/text).
+- A source that fails (404, timeout, unsupported type, too large) is logged and marked FAILED; the rest of the batch continues.
+- An unchanged source is skipped (checksum of the extracted text), so re-running creates no duplicates.
+- Only HTTPS URLs are accepted by default.
+
+| Variable | Default | What it does |
+|---|---|---|
+| `APP_FETCH_TIMEOUT_SECONDS` | 20 | Timeout per URL |
+| `APP_MAX_DOWNLOAD_BYTES` | 20971520 | Max size of one download (20 MB) |
+| `APP_ALLOW_HTTP` | false | Allow plain http:// URLs (only for local tests) |

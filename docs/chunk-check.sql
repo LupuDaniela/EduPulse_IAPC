@@ -22,3 +22,16 @@ GROUP BY 1, 2
 HAVING count(*) > 1;
 
 TRUNCATE vector_store;
+
+SELECT metadata->>'source_type' AS type,
+       metadata->>'source_url'  AS url,
+       metadata->>'fetched_at'  AS fetched_at,
+       count(*) AS chunks
+FROM vector_store
+WHERE metadata->>'source_url' IS NOT NULL
+GROUP BY 1, 2, 3;
+
+SELECT content FROM vector_store
+WHERE metadata->>'source_type' = 'html'
+ORDER BY (metadata->>'chunk_index')::int
+LIMIT 5;
