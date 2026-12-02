@@ -1,0 +1,564 @@
+﻿{
+  "info": {
+    "name": "TherapyPulse - S3-T1 Safe metadata filtering",
+    "description": "retrieval-pre /search with validated metadata filters. Format: filter=field:operator:value (repeat for more, %7C = | between values for in/nin), logic=and|or. Run with the stack up (docker compose up).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8090/retrieval-pre"
+    }
+  ],
+  "item": [
+    {
+      "name": "Valid filters",
+      "item": [
+        {
+          "name": "1. No filter (standard flow)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"no filter applied\", function () { pm.expect(pm.response.json().filter).to.eql(null); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/search?q=anxiety+treatment",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "search"
+              ],
+              "query": [
+                {
+                  "key": "q",
+                  "value": "anxiety+treatment"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "2. AND - PDF chunks from page 10 on",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"filter applied\", function () { pm.expect(pm.response.json().filter).to.eql(\"source_type eq PDF AND page gte 10\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/search?q=anxiety+treatment&filter=source_type:eq:PDF&filter=page:gte:10&logic=and",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "search"
+              ],
+              "query": [
+                {
+                  "key": "q",
+                  "value": "anxiety+treatment"
+                },
+                {
+                  "key": "filter",
+                  "value": "source_type:eq:PDF"
+                },
+                {
+                  "key": "filter",
+                  "value": "page:gte:10"
+                },
+                {
+                  "key": "logic",
+                  "value": "and"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "3. OR - HTML pages or first two pages",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"filter applied\", function () { pm.expect(pm.response.json().filter).to.eql(\"source_type eq HTML OR page lte 2\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/search?q=depression+symptoms&filter=source_type:eq:HTML&filter=page:lte:2&logic=or",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "search"
+              ],
+              "query": [
+                {
+                  "key": "q",
+                  "value": "depression+symptoms"
+                },
+                {
+                  "key": "filter",
+                  "value": "source_type:eq:HTML"
+                },
+                {
+                  "key": "filter",
+                  "value": "page:lte:2"
+                },
+                {
+                  "key": "logic",
+                  "value": "or"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "4. IN - web pages and repo docs",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"filter applied\", function () { pm.expect(pm.response.json().filter).to.eql(\"source_type in HTML|MARKDOWN\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/search?q=depression&filter=source_type:in:HTML%7CMARKDOWN",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "search"
+              ],
+              "query": [
+                {
+                  "key": "q",
+                  "value": "depression"
+                },
+                {
+                  "key": "filter",
+                  "value": "source_type:in:HTML%7CMARKDOWN"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "5. Single source file",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"filter applied\", function () { pm.expect(pm.response.json().filter).to.eql(\"source eq who-mhgap-guide.pdf\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/search?q=psychosis&filter=source:eq:who-mhgap-guide.pdf&topK=3",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "search"
+              ],
+              "query": [
+                {
+                  "key": "q",
+                  "value": "psychosis"
+                },
+                {
+                  "key": "filter",
+                  "value": "source:eq:who-mhgap-guide.pdf"
+                },
+                {
+                  "key": "topK",
+                  "value": "3"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "6. List valid filters",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"has fields\", function () { pm.expect(pm.response.json().fields).to.have.property(\"page\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/search/filters",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "search",
+                "filters"
+              ],
+              "query": []
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Invalid filters (400)",
+      "item": [
+        {
+          "name": "7. Unknown field -> 400",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 400\", function () { pm.response.to.have.status(400); });",
+                  "pm.test(\"lists valid fields\", function () { pm.expect(pm.response.json().validFields).to.have.property(\"source_type\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/search?q=anxiety&filter=password:eq:x",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "search"
+              ],
+              "query": [
+                {
+                  "key": "q",
+                  "value": "anxiety"
+                },
+                {
+                  "key": "filter",
+                  "value": "password:eq:x"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "8. Unknown operator -> 400",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 400\", function () { pm.response.to.have.status(400); });",
+                  "pm.test(\"lists valid fields\", function () { pm.expect(pm.response.json().validFields).to.have.property(\"source_type\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/search?q=anxiety&filter=page:like:1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "search"
+              ],
+              "query": [
+                {
+                  "key": "q",
+                  "value": "anxiety"
+                },
+                {
+                  "key": "filter",
+                  "value": "page:like:1"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "9. Range operator on text field -> 400",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 400\", function () { pm.response.to.have.status(400); });",
+                  "pm.test(\"lists valid fields\", function () { pm.expect(pm.response.json().validFields).to.have.property(\"source_type\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/search?q=anxiety&filter=source:gt:a",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "search"
+              ],
+              "query": [
+                {
+                  "key": "q",
+                  "value": "anxiety"
+                },
+                {
+                  "key": "filter",
+                  "value": "source:gt:a"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "10. Wrong value type -> 400",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 400\", function () { pm.response.to.have.status(400); });",
+                  "pm.test(\"lists valid fields\", function () { pm.expect(pm.response.json().validFields).to.have.property(\"source_type\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/search?q=anxiety&filter=page:gte:ten",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "search"
+              ],
+              "query": [
+                {
+                  "key": "q",
+                  "value": "anxiety"
+                },
+                {
+                  "key": "filter",
+                  "value": "page:gte:ten"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "11. Value not in list -> 400",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 400\", function () { pm.response.to.have.status(400); });",
+                  "pm.test(\"lists valid fields\", function () { pm.expect(pm.response.json().validFields).to.have.property(\"source_type\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/search?q=anxiety&filter=source_type:eq:DOCX",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "search"
+              ],
+              "query": [
+                {
+                  "key": "q",
+                  "value": "anxiety"
+                },
+                {
+                  "key": "filter",
+                  "value": "source_type:eq:DOCX"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "12. Injection attempt -> 400",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 400\", function () { pm.response.to.have.status(400); });",
+                  "pm.test(\"lists valid fields\", function () { pm.expect(pm.response.json().validFields).to.have.property(\"source_type\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/search?q=anxiety&filter=source:eq:x%27%20OR%201%3D1%20--",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "search"
+              ],
+              "query": [
+                {
+                  "key": "q",
+                  "value": "anxiety"
+                },
+                {
+                  "key": "filter",
+                  "value": "source:eq:x%27%20OR%201%3D1%20--"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "13. Invalid logic -> 400",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 400\", function () { pm.response.to.have.status(400); });",
+                  "pm.test(\"lists valid fields\", function () { pm.expect(pm.response.json().validFields).to.have.property(\"source_type\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/search?q=anxiety&filter=page:eq:1&logic=xor",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "search"
+              ],
+              "query": [
+                {
+                  "key": "q",
+                  "value": "anxiety"
+                },
+                {
+                  "key": "filter",
+                  "value": "page:eq:1"
+                },
+                {
+                  "key": "logic",
+                  "value": "xor"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "14. Missing q -> 400",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 400\", function () { pm.response.to.have.status(400); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/search?filter=page:eq:1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "search"
+              ],
+              "query": [
+                {
+                  "key": "filter",
+                  "value": "page:eq:1"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

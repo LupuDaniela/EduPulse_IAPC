@@ -111,3 +111,42 @@ Every chunk carries this metadata: `doc_id, version, source, page, chunk_index, 
 | `APP_FETCH_TIMEOUT_SECONDS` | 20 | Timeout per URL |
 | `APP_MAX_DOWNLOAD_BYTES` | 20971520 | Max size of one download (20 MB) |
 | `APP_ALLOW_HTTP` | false | Allow plain http:// URLs (only for local tests) |
+
+
+### Commit 6
+## Story 3 - Task 1: Safe metadata filtering (retrieval-pre)
+
+`GET /search` runs a similarity search over `vector_store` with optional metadata filters.
+
+| Parameter | Required | Example | Notes |
+|---|---|---|---|
+| `q` | yes | `anxiety treatment` | max 1000 characters |
+| `filter` | no | `source_type:eq:PDF` | `field:operator:value`, repeat for more filters (max 10) |
+| `logic` | no | `and` / `or` | how filters are combined, default `and` |
+| `topK` | no | `5` | between 1 and `max-top-k` (20) |
+
+Through the gateway: `http://localhost:8090/retrieval-pre/search?q=anxiety&filter=source_type:eq:PDF&filter=page:gte:10&logic=and`
+
+**Whitelisted fields and operators** (also returned by `GET /search/filters`):
+
+| Field | Type | Operators |
+|---|---|---|
+| `doc_id`, `source`, `source_url` | text | eq, ne, in, nin |
+| `source_type` | PDF, HTML, MARKDOWN, TEXT | eq, ne, in, nin |
+| `version`, `page` | integer | eq, ne, gt, gte, lt, lte, in, nin |
+
+For `in` / `nin`, separate values with `|` (URL-encoded `%7C`): `filter=source_type:in:HTML%7CMARKDOWN`.
+
+**How it stays safe**
+- URL parameters are parsed by `FilterParser` into a typed `MetadataFilter` object. Only that object is turned into a Spring AI `Filter.Expression` by `FilterExpressionMapper`; the raw text never reaches the vector database.
+- Only whitelisted fields and operators are accepted. Integers must be whole numbers, `source_type` must be one of its values, and text values cannot contain quotes, backslashes or control characters.
+- Any invalid filter returns **400** with every problem listed, the valid fields, their operators and an example.
+- No `filter` parameter means no filter: the standard search runs unchanged.
+
+Note: chunks from ingest-static (S1) have no `source_type`, so a `source_type` filter only matches ingest-dynamic (S2) chunks. Use `source` to filter local PDFs.
+
+**Config** (`retrieval-pre/src/main/resources/application.yml`): `APP_RETRIEVAL_TOP_K` (5), `APP_RETRIEVAL_MAX_TOP_K` (20), `APP_SIMILARITY_THRESHOLD` (0.0), `APP_MAX_QUERY_LENGTH` (1000).
+
+**Postman:** import `docs/s3-filtering.postman_collection.json` and run the collection. Requests 1-6 must return 200, requests 7-14 must return 400.
+
+**Logs:** every search is logged with its query, filter, result count and time; rejected filters are logged as warnings.

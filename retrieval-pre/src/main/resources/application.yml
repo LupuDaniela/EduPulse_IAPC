@@ -4,6 +4,34 @@
 spring:
   application:
     name: retrieval-pre
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5434/therapypulse}
+    username: ${DB_USER:postgres}
+    password: ${DB_PASSWORD:}
+  ai:
+    model:
+      embedding: ollama
+      chat: none
+    ollama:
+      base-url: ${OLLAMA_BASE_URL:http://localhost:11434}
+      init:
+        pull-model-strategy: when_missing
+      embedding:
+        options:
+          model: ${APP_EMBEDDING_MODEL:nomic-embed-text}
+    vectorstore:
+      pgvector:
+        initialize-schema: false
+        dimensions: ${EMBEDDING_DIMENSIONS:768}
+        index-type: HNSW
+        distance-type: COSINE_DISTANCE
+
+app:
+  retrieval:
+    default-top-k: ${APP_RETRIEVAL_TOP_K:5}
+    max-top-k: ${APP_RETRIEVAL_MAX_TOP_K:20}
+    similarity-threshold: ${APP_SIMILARITY_THRESHOLD:0.0}
+    max-query-length: ${APP_MAX_QUERY_LENGTH:1000}
 
 eureka:
   client:
