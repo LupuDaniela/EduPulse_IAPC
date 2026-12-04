@@ -150,3 +150,41 @@ Note: chunks from ingest-static (S1) have no `source_type`, so a `source_type` f
 **Postman:** import `docs/s3-filtering.postman_collection.json` and run the collection. Requests 1-6 must return 200, requests 7-14 must return 400.
 
 **Logs:** every search is logged with its query, filter, result count and time; rejected filters are logged as warnings.
+
+
+### Commit 7
+## Story 4 - Task 1: Reranker (retrieval-post)
+
+`GET /search?q=...` gets the top **20** chunks from `vector_store`, scores each one against the question with a cross-encoder, and returns the best **5**.
+
+| Parameter | Default | Notes |
+|---|---|---|
+| `q` | required | max 1000 characters |
+| `candidates` | 20 | wider top-N from the vector search (max 50) |
+| `topK` | 5 | final results, between 1 and `candidates` |
+| `rerank` | true | `false` returns the plain vector order, for comparison |
+
+Through the gateway: `http://localhost:8090/retrieval-post/search?q=first-line treatment for depression`
+
+**Model:** `BAAI/bge-reranker-base` served by Hugging Face TEI (`ghcr.io/huggingface/text-embeddings-inference:cpu-1.7`). It's pinned to revision `2cfc18c9415c912f9d8155881c133215df768a70` in `docker-compose.yml`. `GET /rerank/info` shows the active config.
+
+**Fallback:** if the reranker is down, times out (`APP_RERANK_TIMEOUT_MS`, 10 s) or returns an invalid response, the search keeps the original vector order and returns `"reranked": false` with a `fallbackReason`. The failure is logged as a warning. Tested by stopping the `reranker` container.
+
+**Evaluation:** `GET /eval` runs the golden set in `retrieval-post/src/main/resources/eval/golden-set.yml` (12 questions) with and without reranking. A chunk counts as relevant when it contains at least 2 of the question's answer terms. Result: `docs/s4-eval-report.json`.
+
+| Metric | Without reranker | With reranker |
+|---|---|---|
+| recall@5 | 1.0 | 1.0 |
+| MRR@5 | 0.746 | **0.819** |
+
+Both find a relevant chunk in the top 5 for every question; the reranker puts it higher (+0.073 MRR). Example: for "first-line treatment for depression", the vector search ranks a chunk that only says `DEPRESSION` at #2, and the reranker replaces it with chunks that list the actual treatments.
+
+A first run (`docs/s4-eval-report-v1.json`) used looser labels (one keyword was enough, so title chunks counted as correct) and showed MRR 0.833 → 0.757. The labels were made stricter because they rewarded chunks that only mention the topic. With 12 questions the set is small, so the gain should be confirmed on a larger golden set.
+
+**Added latency:** average 4263 ms, max 7419 ms for reranking 20 chunks on CPU (`avgRerankMs` / `maxRerankMs`). Each response also shows `retrieveMs` and `rerankMs`.
+
+**Config:** `APP_RERANK_ENABLED` (true), `APP_RERANK_BASE_URL`, `APP_RERANK_MODEL`, `APP_RERANK_MODEL_REVISION`, `APP_RERANK_CANDIDATES` (20), `APP_RERANK_TOP_K` (5), `APP_RERANK_MAX_CANDIDATES` (50), `APP_RERANK_TIMEOUT_MS` (10000).
+
+**Tests:** 12 unit tests (`RerankerTest`, `EvalMetricsTest`, `PostSearchServiceTest`) cover reranking 20 → 5, the fallback when the reranker fails or returns invalid data, the reranker turned off, and invalid `topK`.
+
+**Logs:** every search logs the query, candidate count, whether it was reranked and both timings. Every eval run logs recall@5 and MRR before and after.

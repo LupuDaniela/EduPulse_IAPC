@@ -4,6 +4,41 @@
 spring:
   application:
     name: retrieval-post
+  config:
+    import: optional:classpath:eval/golden-set.yml
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5434/therapypulse}
+    username: ${DB_USER:postgres}
+    password: ${DB_PASSWORD:}
+  ai:
+    model:
+      embedding: ollama
+      chat: none
+    ollama:
+      base-url: ${OLLAMA_BASE_URL:http://localhost:11434}
+      init:
+        pull-model-strategy: when_missing
+      embedding:
+        options:
+          model: ${APP_EMBEDDING_MODEL:nomic-embed-text}
+    vectorstore:
+      pgvector:
+        initialize-schema: false
+        dimensions: ${EMBEDDING_DIMENSIONS:768}
+        index-type: HNSW
+        distance-type: COSINE_DISTANCE
+
+app:
+  rerank:
+    enabled: ${APP_RERANK_ENABLED:true}
+    base-url: ${APP_RERANK_BASE_URL:http://localhost:8085}
+    model: ${APP_RERANK_MODEL:BAAI/bge-reranker-base}
+    model-revision: ${APP_RERANK_MODEL_REVISION:2cfc18c9415c912f9d8155881c133215df768a70}
+    candidates: ${APP_RERANK_CANDIDATES:20}
+    top-k: ${APP_RERANK_TOP_K:5}
+    max-candidates: ${APP_RERANK_MAX_CANDIDATES:50}
+    timeout-ms: ${APP_RERANK_TIMEOUT_MS:10000}
+    max-query-length: ${APP_MAX_QUERY_LENGTH:1000}
 
 eureka:
   client:

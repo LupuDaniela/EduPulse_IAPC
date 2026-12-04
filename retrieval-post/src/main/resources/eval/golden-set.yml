@@ -1,0 +1,51 @@
+app:
+  eval:
+    questions:
+      - id: q01
+        question: What talking therapies can a non-specialist offer someone who feels persistently sad?
+        keywords: [behavioural activation, behaviour activation, problem-solving, problem solving, interpersonal, cognitive behavioural, cbt, ipt]
+        min-matches: 2
+      - id: q02
+        question: Which medicine should I start for an adult with moderate to severe depression?
+        keywords: [fluoxetine, ssri, selective serotonin, lowest starting dose, amitriptyline]
+        min-matches: 2
+      - id: q03
+        question: Which medicines help someone who hears voices and has strange beliefs?
+        keywords: [haloperidol, risperidone, olanzapine, chlorpromazine, fluphenazine, antipsychotic]
+        min-matches: 2
+      - id: q04
+        question: What should be prescribed for a person who keeps having seizures?
+        keywords: [carbamazepine, phenobarbital, phenytoin, valproate, antiepileptic]
+        min-matches: 2
+      - id: q05
+        question: How do I manage someone who stopped drinking and is now shaking and sweating?
+        keywords: [alcohol withdrawal, diazepam, thiamine, tremor, benzodiazepine]
+        min-matches: 2
+      - id: q06
+        question: Which medicine keeps mania from coming back?
+        keywords: [lithium, valproate, carbamazepine, mood stabilizer]
+        min-matches: 2
+      - id: q07
+        question: How can a health worker tell that a young child is not developing as expected?
+        keywords: [developmental milestones, developmental delay, developmental disorder, autism, communication, motor]
+        min-matches: 2
+      - id: q08
+        question: What changes suggest an older person is losing memory because of an illness?
+        keywords: [dementia, memory, disorientation, cognitive decline, daily activities]
+        min-matches: 2
+      - id: q09
+        question: How should I support someone after the death of a loved one?
+        keywords: [bereavement, grief, loss, mourning]
+        min-matches: 2
+      - id: q10
+        question: Is it safe to take antidepressants while expecting a baby or nursing?
+        keywords: [pregnan, breastfe, first trimester, fluoxetine, lowest effective dose]
+        min-matches: 2
+      - id: q11
+        question: Which symptoms must be present to diagnose depression?
+        keywords: [2 weeks, depressed mood, loss of interest, pleasure, low mood, energy]
+        min-matches: 2
+      - id: q12
+        question: How can family members who look after a patient be helped?
+        keywords: [carer, caregiver, psychoeducation, family, support]
+        min-matches: 2
